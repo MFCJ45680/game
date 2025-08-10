@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusHub - 苦游戏分享</title>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f1b;
+            --bg-secondary: #161629;
+            --accent-blue: #00f2ff;
+            --accent-purple: #b967ff;
+            --text-primary: #e0e0ff;
+            --text-secondary: #a0a0c0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        
+        /* 科技感网格背景 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(rgba(22, 22, 41, 0.8), rgba(15, 15, 27, 0.8)),
+                linear-gradient(90deg, var(--bg-secondary) 1px, transparent 1px),
+                linear-gradient(0deg, var(--bg-secondary) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px, 20px 20px;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background: rgba(11, 11, 23, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(185, 103, 255, 0.3);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+        
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .user-controls {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            box-shadow: 0 0 15px rgba(185, 103, 255, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--accent-blue);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 242, 255, 0.4);
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            padding: 2rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 2px;
+        }
+        
+        /* 资源网格布局 */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        /* 资源卡片样式 */
+        .tech-card {
+            background: rgba(22, 22, 41, 0.7);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .tech-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 10px;
+            z-index: -1;
+            background: inherit;
+            filter: blur(5px);
+        }
+        
+        .tech-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 242, 255, 0.2),
+                        0 0 0 1px rgba(0, 242, 255, 0.4);
+        }
+        
+        .card-header {
+            padding: 1.2rem;
+            background: rgba(11, 11, 23, 0.6);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.2);
+        }
+        
+        .card-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, var(--accent-blue), #c86eff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-body {
+            padding: 1.2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+        
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-category {
+            font-size: 0.85rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            background: rgba(185, 103, 255, 0.15);
+            color: var(--accent-purple);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .icon-btn:hover {
+            background: rgba(0, 242, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        /* 表单样式 */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(22, 22, 41, 0.8);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+        
+        .cyber-input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: rgba(11, 11, 23, 0.7);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(185, 103, 255, 0.3);
+        }
+        
+        .password-wrapper {
+            position: relative;
+        }
+        
+        .eye-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .turnstile-container {
+            margin: 1.5rem 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* 页脚样式 */
+        .footer {
+            background: rgba(11, 11, 23, 0.8);
+            padding: 2rem 5%;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(0, 242, 255, 0.2);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-section {
+            flex: 1;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            color: var(--accent-blue);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent-blue);
+        }
+        
+        /* 辅助类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        .active-section {
+            display: block !important;
+        }
+        
+        .link-neon {
+            color: var(--accent-blue);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .link-neon:hover {
+            text-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                justify-content: center;
+            }
+            
+            .resource-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="logo">NexusHub</div>
+        <div class="nav-links">
+            <a href="#" class="nav-link" data-section="home">首页</a>
+            <a href="#" class="nav-link" data-section="browse">资源浏览</a>
+            <a href="#" class="nav-link" data-section="about">关于我们</a>
+        </div>
+        <div class="user-controls">
+            <button class="btn btn-outline" id="loginBtn">登录</button>
+            <button class="btn btn-primary" id="registerBtn">注册</button>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 (单页面应用) -->
+    <main class="main-content">
+        <!-- 首页部分 -->
+        <section id="home" class="content-section active-section">
+            <div class="hero">
+                <h1 class="section-title">发现优质游戏资源</h1>
+                <p>超过2000个精选资源，涵盖本体，DLC，Mod、工具</p>
+                
+                <!-- 资源搜索 -->
+                <div class="input-group" style="max-width: 600px; margin-top: 2rem;">
+                    <input type="text" class="cyber-input" placeholder="搜索资源、Mod、工具..." id="searchInput">
+                </div>
+            </div>
+            
+            <!-- 特色资源网格 -->
+            <div class="resource-grid">
+                <!-- 资源卡片将通过JS动态生成 -->
+            </div>
+        </section>
+        
+        <!-- 注册表单 (默认隐藏) -->
+        <section id="register" class="content-section hidden">
+            <div class="form-container">
+                <h2 class="form-title">创建账号</h2>
+                <form id="registrationForm">
+                    <div class="input-group">
+                        <label for="regEmail">电子邮箱</label>
+                        <input type="email" id="regEmail" class="cyber-input" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="regPassword">密码</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPassword" class="cyber-input" required minlength="10">
+                            <button type="button" class="eye-toggle" onclick="togglePassword('regPassword')">👁️</button>
+                        </div>
+                        <div style="margin-top: 5px; font-size: 0.85rem; color: var(--text-secondary)">
+                            密码强度: <span id="passwordStrength">弱</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="confirmPassword">确认密码</label>
+                        <input type="password" id="confirmPassword" class="cyber-input" required>
+                    </div>
+                    
+                    <!-- Turnstile验证 -->
+                    <div class="turnstile-container">
+                        <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITEKEY"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">创建账号</button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <p style="color: var(--text-secondary)">已有账号? <a href="#" class="link-neon" id="switchToLogin">立即登录</a></p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 登录表单 (默认隐藏) -->
+        <section id="login" class="content-section hidden">
+            <div class="form-container">
+                <h2 class="form-title">登录账号</h2>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="loginEmail">电子邮箱</label>
+                        <input type="email" id="loginEmail" class="cyber-input" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="loginPassword">密码</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="loginPassword" class="cyber-input" required>
+                            <button type="button" class="eye-toggle" onclick="togglePassword('loginPassword')">👁️</button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div style="display: flex; align-items: center;">
+                                <input type="checkbox" id="rememberMe">
+                                <label for="rememberMe" style="margin-left: 8px;">记住我</label>
+                            </div>
+                            <a href="#" class="link-neon">忘记密码?</a>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">登录</button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <p style="color: var(--text-secondary)">没有账号? <a href="#" class="link-neon" id="switchToRegister">立即注册</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>关于NexusHub</h3>
+                <p style="color: var(--text-secondary); max-width: 300px;">
+                    致力于打造优质的游戏资源共享平台，提供安全的资源下载和管理功能
+                </p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>快速链接</h3>
+                <ul class="footer-links">
+                    <li><a href="#">资源提交指南</a></li>
+                    <li><a href="#">使用条款</a></li>
+                    <li><a href="#">隐私政策</a></li>
+                    <li><a href="#">社区准则</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>联系我们</h3>
+                <ul class="footer-links">
+                    <li><a href="mailto:support@nexushub.com">support@nexushub.com</a></li>
+                    <li><a href="#">GitHub存储库</a></li>
+                    <li><a href="#">提交反馈</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 模拟资源数据
+        const resources = [
+            {
+                id: 1,
+                name: "高清材质包合集",
+                description: "为热门游戏优化的2K/4K高清材质包，提升视觉效果",
+                category: "材质包",
+                downloads: 25401
+            },
+            {
+                id: 2,
+                name: "光影模组Ultra",
+                description: "先进的动态光影渲染模组，支持RTX效果模拟",
+                category: "模组",
+                downloads: 18754
+            },
+            {
+                id: 3,
+                name: "角色编辑器Pro",
+                description: "完全自定义的角色创建工具，支持导入导出预设",
+                category: "工具",
+                downloads: 32105
+            },
+            {
+                id: 4,
+                name: "开放世界扩展包",
+                description: "为沙盒游戏添加新的生物群落和任务线",
+                category: "扩展",
+                downloads: 12987
+            }
+        ];
+
+        // DOM元素引用
+        const contentSections = document.querySelectorAll('.content-section');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const switchToLogin = document.getElementById('switchToLogin');
+        const switchToRegister = document.getElementById('switchToRegister');
+        const registrationForm = document.getElementById('registrationForm');
+        const loginForm = document.getElementById('loginForm');
+        const passwordInputs = document.querySelectorAll('input[type="password"]');
+        const regPassword = document.getElementById('regPassword');
+        const passwordStrength = document.getElementById('passwordStrength');
+
+        // 显示指定内容区域
+        function showSection(sectionId) {
+            contentSections.forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('active-section');
+            });
+            
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('active-section');
+                
+                // 如果是首页，则生成资源卡片
+                if (sectionId === 'home') {
+                    generateResourceCards();
+                }
+            }
+        }
+
+        // 生成资源卡片
+        function generateResourceCards() {
+            const gridContainer = document.querySelector('.resource-grid');
+            gridContainer.innerHTML = '';
+            
+            resources.forEach(resource => {
+                const card = document.createElement('div');
+                card.className = 'tech-card';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${resource.name}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-desc">${resource.description}</p>
+                        <div class="card-footer">
+                            <span class="card-category">${resource.category}</span>
+                            <div class="card-actions">
+                                <div class="icon-btn" title="添加到收藏">
+                                    <span>❤️</span>
+                                </div>
+                                <div class="icon-btn" title="下载">
+                                    <span>⬇️</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // 切换密码可见性
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+            } else {
+                passwordInput.type = 'password';
+            }
+        }
+
+        // 检查密码强度
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            
+            // 长度检查
+            if (password.length >= 12) strength += 2;
+            else if (password.length >= 8) strength += 1;
+            
+            // 字符多样性
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            // 根据强度设置
+            if (strength <= 3) {
+                passwordStrength.textContent = '弱';
+                passwordStrength.style.color = '#ff5555';
+            } else if (strength <= 5) {
+                passwordStrength.textContent = '中等';
+                passwordStrength.style.color = '#ffb86c';
+            } else {
+                passwordStrength.textContent = '强';
+                passwordStrength.style.color = '#50fa7b';
+            }
+        }
+
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 导航链接点击
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const section = link.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+            
+            // 登录按钮点击
+            loginBtn.addEventListener('click', () => showSection('login'));
+            
+            // 注册按钮点击
+            registerBtn.addEventListener('click', () => showSection('register'));
+            
+            // 切换登录/注册
+            switchToLogin.addEventListener('click', () => showSection('login'));
+            switchToRegister.addEventListener('click', () => showSection('register'));
+            
+            // 密码强度检测
+            regPassword.addEventListener('input', () => {
+                checkPasswordStrength(regPassword.value);
+            });
+            
+            // 表单提交
+            registrationForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                console.log(`注册请求: ${email}`);
+                
+                // TODO: 实现实际注册逻辑
+                alert('注册功能将在后端API完成后启用');
+            });
+            
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                console.log(`登录请求: ${email}`);
+                
+                // TODO: 实现实际登录逻辑
+                alert('登录功能将在后端API完成后启用');
+            });
+        }
+
+        // 页面加载初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 生成初始资源卡片
+            generateResourceCards();
+            
+            // 添加事件监听器
+            initEventListeners();
+        });
+    </script>
+</body>
+</html>
